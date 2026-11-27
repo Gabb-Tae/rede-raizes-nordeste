@@ -8,7 +8,7 @@ let modoTravado = false;
 let telaAtual = "login";
 let bandeja = [];
 let cupomAplicado = null;
-let pedidoAtivo = false; 
+let pedidoAtivo = false;
 let statusAtual = 0;
 let numeroPedido = 1042;
 let slideAtual = 0;
@@ -26,7 +26,7 @@ let usuario = {
   email: "",
   senha: "",
   foto: "",
-  pontos: 120
+  pontos: 0
 };
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -170,7 +170,7 @@ function reiniciarAtendimentoTotem() {
   cupomAplicado = null;
   pedidoAtivo = false;
   historicoResgates = [];
-  usuario = { logado: false, nome: "Visitante", email: "", senha: "", foto: "", pontos: 120 };
+  usuario = { logado: false, nome: "Visitante", email: "", senha: "", foto: "", pontos: 0 };
   document.getElementById("input-cupom").value = "";
   document.getElementById("msg-cupom").textContent = "";
   document.getElementById("obs-pedido").value = "";
@@ -446,8 +446,9 @@ function renderizarBandeja() {
   document.getElementById("valor-subtotal").textContent = formatarMoeda(subtotal);
   document.getElementById("valor-desconto").textContent = `- ${formatarMoeda(desconto)}`;
   document.getElementById("valor-total").textContent = formatarMoeda(total);
-  document.getElementById("pontos-previstos").textContent =
-    `🎁 Você ganhará ${pontosGanhos} Pontos Raiz neste pedido`;
+  document.getElementById("pontos-previstos").textContent = usuario.logado
+    ? `🎁 Você ganhará ${pontosGanhos} Pontos Raiz neste pedido`
+    : `🔒 Faça login para ganhar ${pontosGanhos} Pontos Raiz neste pedido`;
 
   document.getElementById("totem-qtd").textContent =
     totalItens === 1 ? "1 item na bandeja" : `${totalItens} itens na bandeja`;
@@ -474,6 +475,7 @@ function realizarLogin(event) {
   usuario.nome = nomeInput || emailInput.split("@")[0];
   usuario.email = emailInput;
   usuario.senha = senhaInput;
+  if (usuario.pontos === 0) usuario.pontos = 120; // saldo inicial para cliente logado
 
   modoTravado = true;
   atualizarTravaModo();
@@ -488,12 +490,13 @@ function entrarComoVisitante() {
   usuario.email = "";
   usuario.senha = "";
   usuario.foto = "";
+  usuario.pontos = 0;
 
   modoTravado = true;
   atualizarTravaModo();
   atualizarPerfil();
   navegarPara("cardapio");
-  mostrarToast("Continuando como Visitante");
+  mostrarToast("Continuando como Visitante (sem acúmulo de pontos)");
 }
 
 function renderizarAvatarEm(elementoId, foto) {
@@ -512,7 +515,6 @@ function atualizarPerfil() {
   document.getElementById("perfil-saldo").textContent = `${usuario.pontos} Pontos Raiz`;
   document.getElementById("badge-pontos").textContent = usuario.pontos;
 
-  // atualiza botão do topo com o primeiro nome
   const primeiroNome = usuario.nome.split(" ")[0];
   document.getElementById("btn-nav-conta").textContent = usuario.logado ? `👤 ${primeiroNome}` : "👤 Visitante";
 
@@ -689,7 +691,10 @@ function finalizarPagamento(aprovado) {
   const desconto = cupomAplicado ? subtotal * cupomAplicado.percentual : 0;
   const pontosGanhos = Math.floor(Math.max(0, subtotal - desconto));
 
-  usuario.pontos += pontosGanhos;
+  // só soma pontos se o cliente estiver logado
+  if (usuario.logado) {
+    usuario.pontos += pontosGanhos;
+  }
 
   numeroPedido++;
   pedidoAtivo = true;
@@ -707,7 +712,10 @@ function finalizarPagamento(aprovado) {
   fecharModal("modal-pagamento");
   navegarPara("pontos");
 
-  mostrarToast(`Pedido #${numeroPedido} aprovado! +${pontosGanhos} Pontos Raiz acumulados!`);
+  const avisoPontos = usuario.logado
+    ? `+${pontosGanhos} Pontos Raiz acumulados!`
+    : "Faça login nos próximos pedidos para acumular pontos.";
+  mostrarToast(`Pedido #${numeroPedido} aprovado! ${avisoPontos}`);
 }
 
 // recompensas
@@ -727,6 +735,11 @@ function renderizarRecompensas() {
 }
 
 function pedirConfirmacaoResgate(id) {
+  if (!usuario.logado) {
+    mostrarToast("Faça login na sua conta para resgatar recompensas com Pontos Raiz.");
+    return;
+  }
+
   const premio = RECOMPENSAS.find(r => r.id === id);
 
   if (usuario.pontos < premio.pontos) {
