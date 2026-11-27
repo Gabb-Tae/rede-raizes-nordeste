@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <!-- Rede Raízes do Nordeste | Gabriel da Maia Leandro - RU: 4959776 -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rede Raízes do Nordeste | Pedidos Online</title>
+  <link rel="icon" type="image/jpeg" href="img/logo.jpg">
+  <link rel="apple-touch-icon" href="img/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Aclonica&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- cabeçalho principal -->
+  <header id="topbar" class="topbar hidden">
+    <div class="faixa-nordeste" aria-hidden="true"></div>
+    <div class="topbar-inner">
+      <div class="brand" onclick="navegarPara('cardapio')" role="button" tabindex="0">
+        <div class="brand-logo">
+          <img src="img/logo.jpg" alt="Logo Rede Raízes do Nordeste" onerror="this.parentElement.innerHTML='🌵'">
+        </div>
+        <div>
+          <strong>Raízes do Nordeste</strong>
+          <small id="subtitulo-canal">Pedidos Online</small>
+        </div>
+      </div>
+
+      <div class="unit-selector">
+        <label for="select-unidade" class="control-label">Unidade:</label>
+        <select id="select-unidade" onchange="trocarUnidade()"></select>
+      </div>
+
+      <nav class="desktop-nav" aria-label="Menu principal">
+        <button type="button" class="nav-btn active" data-view="cardapio" onclick="navegarPara('cardapio')">
+          🍽️ Cardápio
+        </button>
+        <button type="button" class="nav-btn" data-view="pontos" onclick="navegarPara('pontos')">
+          🎁 Pontos & Conta <span id="badge-pontos" class="badge">120</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="bandeja" onclick="navegarPara('bandeja')">
+          🛒 Minha Bandeja <span id="badge-bandeja" class="badge">0</span>
+        </button>
+        <button type="button" id="btn-nav-conta" class="nav-btn nav-btn-outline" onclick="abrirModalConta()">
+          👤 Conta
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- TELA 1: LOGIN / CADASTRO -->
+    <section id="view-login" class="view active">
+      <div class="login-wrapper">
+        <div class="login-brand-panel">
+          <div class="faixa-nordeste faixa-topo-card" aria-hidden="true"></div>
+          <div class="login-logo-box">
+            <img src="img/logo.jpg" alt="Logo Rede Raízes do Nordeste" onerror="this.parentElement.innerHTML='🌵'">
+          </div>
+          <h1>Rede Raízes do Nordeste</h1>
+          <p>Entre na sua conta para acumular <strong>Pontos Raiz</strong> e acompanhar o preparo do seu pedido, ou peça rapidamente como visitante.</p>
+          <p class="author-tag">Desenvolvido por Gabriel da Maia Leandro • RU: 4959776</p>
+        </div>
+
+        <div class="login-card">
+          <h2>Acesse sua conta</h2>
+          <form id="form-login" onsubmit="realizarLogin(event)">
+            <div class="form-group">
+              <label for="input-nome">Nome completo (opcional no login)</label>
+              <input type="text" id="input-nome" placeholder="Ex: Maria Silva">
+            </div>
+
+            <div class="form-group">
+              <label for="input-email">E-mail</label>
+              <input type="email" id="input-email" placeholder="seuemail@exemplo.com" required>
+            </div>
+
+            <div class="form-group">
+              <label for="input-senha">Senha</label>
+              <input type="password" id="input-senha" placeholder="••••••••" required minlength="4">
+            </div>
+
+            <div class="lgpd-checks">
+              <label class="checkbox-label">
+                <input type="checkbox" id="check-lgpd-obrigatorio">
+                <span>
+                  Declaro que li e concordo com a
+                  <button type="button" class="link-btn" onclick="abrirModalLgpd()">Política de Privacidade (LGPD)</button>. *
+                </span>
+              </label>
+
+              <label class="checkbox-label">
+                <input type="checkbox" id="check-lgpd-marketing">
+                <span>Quero receber cupons e novidades da Rede Raízes do Nordeste (opcional).</span>
+              </label>
+            </div>
+
+            <p id="login-erro" class="msg-erro" aria-live="polite"></p>
+
+            <button type="submit" class="btn-primary btn-full">Entrar / Cadastrar</button>
+          </form>
+
+          <div class="divider"><span>ou</span></div>
+
+          <button type="button" class="btn-secondary btn-full" onclick="entrarComoVisitante()">
+            Continuar como Visitante
+          </button>
+
+          <!-- só aparece no desktop/totem; trava depois do primeiro acesso -->
+          <div class="terminal-config desktop-only">
+            <div id="terminal-desbloqueado">
+              <div class="terminal-config-header">
+                <strong>Modo do equipamento</strong>
+                <small>Liberado somente no primeiro acesso (depois exige senha gerencial).</small>
+              </div>
+              <div class="terminal-buttons">
+                <button type="button" id="btn-login-web" class="terminal-btn active" onclick="definirModoInicial('web')">
+                  💻 Site (Web)
+                </button>
+                <button type="button" id="btn-login-totem" class="terminal-btn" onclick="definirModoInicial('totem')">
+                  🖥️ Totem de Autoatendimento
+                </button>
+              </div>
+            </div>
+
+            <div id="terminal-travado" class="hidden">
+              <div class="terminal-config-header">
+                <strong>Modo atual: <span id="login-modo-travado">Site (Web)</span></strong>
+                <small>Alteração bloqueada após o primeiro acesso.</small>
+              </div>
+              <button type="button" class="btn-secondary btn-full" onclick="abrirModalGerencia()">
+                🔐 Alterar modo (Acesso Gerencial)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TELA 2: CARDÁPIO -->
+    <section id="view-cardapio" class="view">
+      <div class="carousel" aria-label="Promoções em destaque">
+        <button type="button" class="carousel-arrow prev" onclick="mudarSlide(-1)" aria-label="Promoção anterior">‹</button>
+        <div id="carousel-slides" class="carousel-slides"></div>
+        <button type="button" class="carousel-arrow next" onclick="mudarSlide(1)" aria-label="Próxima promoção">›</button>
+        <div id="carousel-dots" class="carousel-dots"></div>
+      </div>
+
+      <div class="unidade-info-bar">
+        <span>📍 Unidade selecionada: <strong id="info-unidade-nome">Recife - Boa Viagem</strong></span>
+        <span>⏱️ Tempo estimado: <strong id="info-unidade-previsao">15-20 min</strong></span>
+      </div>
+
+      <div class="barra-busca">
+        <input type="search" id="input-busca" placeholder="🔍 Buscar prato ou ingrediente (ex: tapioca, caju, queijo)..." oninput="renderizarCardapio()">
+        <label class="toggle-disponivel">
+          <input type="checkbox" id="check-ocultar-esgotados" onchange="renderizarCardapio()">
+          <span>Ocultar esgotados</span>
+        </label>
+      </div>
+
+      <div class="filtros" id="filtros-categoria" role="tablist" aria-label="Filtrar cardápio">
+        <button type="button" class="filtro-btn active" onclick="filtrarCategoria('Todos', this)">Todos</button>
+        <button type="button" class="filtro-btn" onclick="filtrarCategoria('Mais Pedidos', this)">⭐ Mais Pedidos</button>
+        <button type="button" class="filtro-btn" onclick="filtrarCategoria('Combos', this)">🍽️ Combos</button>
+        <button type="button" class="filtro-btn" onclick="filtrarCategoria('Lanches', this)">Lanches</button>
+        <button type="button" class="filtro-btn" onclick="filtrarCategoria('Bebidas', this)">Bebidas</button>
+        <button type="button" class="filtro-btn" onclick="filtrarCategoria('Sobremesas', this)">Sobremesas</button>
+        <button type="button" class="filtro-btn" onclick="filtrarCategoria('Sem Glúten / Veg', this)">Sem Glúten / Veg</button>
+      </div>
+
+      <h2 class="section-title">Cardápio da Unidade</h2>
+      <div id="lista-produtos" class="produtos-grid"></div>
+      <p class="nota-ilustrativa">* Imagens meramente ilustrativas. Disponibilidade e pratos variam conforme a unidade selecionada.</p>
+    </section>
+
+    <!-- TELA 3: MINHA BANDEJA E PAGAMENTO -->
+    <section id="view-bandeja" class="view">
+      <h2 class="section-title">Minha Bandeja e Pagamento</h2>
+
+      <div class="bandeja-layout">
+        <div class="card-panel">
+          <h3>Itens da Bandeja</h3>
+          <div id="bandeja-itens"></div>
+
+          <div class="form-group mt-16">
+            <label for="obs-pedido">Observações do pedido</label>
+            <textarea id="obs-pedido" rows="3" placeholder="Ex: sem cebola, carne bem passada, talher descartável..."></textarea>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <h3>Resumo e Pagamento</h3>
+
+          <div class="cupom-box">
+            <input type="text" id="input-cupom" placeholder="Cupom (ex: raiz10 ou RAIZ10)">
+            <button type="button" class="btn-secondary" onclick="aplicarCupom()">Aplicar</button>
+          </div>
+          <p id="msg-cupom" class="msg-info" aria-live="polite"></p>
+
+          <div class="resumo-valores">
+            <div class="resumo-linha">
+              <span>Subtotal:</span>
+              <span id="valor-subtotal">R$ 0,00</span>
+            </div>
+            <div class="resumo-linha">
+              <span>Desconto:</span>
+              <span id="valor-desconto">- R$ 0,00</span>
+            </div>
+            <div class="resumo-linha total">
+              <span>Total:</span>
+              <strong id="valor-total">R$ 0,00</strong>
+            </div>
+            <p class="pontos-previstos" id="pontos-previstos">🎁 Você ganhará 0 Pontos Raiz neste pedido</p>
+          </div>
+
+          <div class="pagamento-opcoes">
+            <h4>Forma de pagamento</h4>
+            <div class="radio-group">
+              <label class="radio-card">
+                <input type="radio" name="pagamento" value="Pix" checked>
+                <span>💠 PIX (aprovação imediata)</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="pagamento" value="Cartão de Crédito/Débito">
+                <span>💳 Cartão de Crédito / Débito</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="lgpd-aviso-box">
+            🔒 <strong>Pagamento seguro:</strong> Nenhum dado do seu cartão fica salvo na Rede Raízes do Nordeste. A cobrança é feita em ambiente bancário protegido.
+          </div>
+
+          <button type="button" class="btn-primary btn-full" onclick="iniciarPagamento()">
+            Finalizar e Pagar
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TELA 4: PONTOS RAIZ, STATUS E CONTA -->
+    <section id="view-pontos" class="view">
+      <h2 class="section-title">Pontos Raiz, Status & Conta</h2>
+
+      <div class="pontos-layout">
+        <!-- status do pedido -->
+        <div class="card-panel">
+          <h3>Status do Pedido Atual</h3>
+
+          <!-- aparece quando ainda não houve nenhum pedido pago -->
+          <div id="status-vazio" class="status-vazio">
+            <div class="status-vazio-emoji">🧾</div>
+            <p class="text-muted">Você ainda não tem nenhum pedido em andamento.</p>
+            <p class="text-muted">Adicione pratos na Minha Bandeja e finalize o pagamento para acompanhar por aqui.</p>
+            <button type="button" class="btn-secondary mt-16" onclick="navegarPara('cardapio')">
+              Ir para o Cardápio
+            </button>
+          </div>
+
+          <!-- aparece depois que um pedido é pago -->
+          <div id="status-ativo" class="hidden">
+            <p id="status-pedido-num" class="text-muted">Pedido #1043 • Unidade Recife - Boa Viagem</p>
+
+            <ol class="timeline" id="timeline-status">
+              <li class="timeline-step" data-step="0">
+                <span class="step-dot"></span>
+                <div>
+                  <strong>Recebido</strong>
+                  <small>Pedido confirmado na unidade</small>
+                </div>
+              </li>
+              <li class="timeline-step" data-step="1">
+                <span class="step-dot"></span>
+                <div>
+                  <strong>Em Preparo</strong>
+                  <small>A cozinha está preparando seus itens</small>
+                </div>
+              </li>
+              <li class="timeline-step" data-step="2">
+                <span class="step-dot"></span>
+                <div>
+                  <strong>Pronto para Retirada</strong>
+                  <small>Aguardando no balcão ou saída para entrega</small>
+                </div>
+              </li>
+              <li class="timeline-step" data-step="3">
+                <span class="step-dot"></span>
+                <div>
+                  <strong>Entregue</strong>
+                  <small>Pedido finalizado</small>
+                </div>
+              </li>
+            </ol>
+
+            <button type="button" class="btn-secondary btn-full mt-16" onclick="avancarStatus()">
+              Atualizar andamento do pedido
+            </button>
+          </div>
+        </div>
+
+        <!-- recompensas e histórico -->
+        <div class="card-panel">
+          <h3>Troque seus Pontos Raiz</h3>
+          <p class="text-muted">Regra: R$ 1,00 gasto = 1 Ponto Raiz.</p>
+          <div id="lista-recompensas" class="recompensas-lista"></div>
+
+          <div class="historico-resgates-box">
+            <h4>Meus últimos resgates</h4>
+            <div id="lista-resgates">
+              <p class="text-muted">Nenhum resgate feito ainda nesta sessão.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- perfil e configurações -->
+        <div class="card-panel perfil-panel">
+          <div class="avatar-wrapper">
+            <div id="perfil-avatar" class="avatar-circle">👤</div>
+            <button type="button" id="btn-editar-perfil" class="avatar-edit-btn" onclick="abrirModalEditarPerfil()" title="Editar perfil" aria-label="Editar perfil">
+              ✏️
+            </button>
+          </div>
+
+          <h3 id="perfil-nome">Visitante</h3>
+          <p id="perfil-email" class="text-muted">Modo visitante</p>
+
+          <div class="saldo-box">
+            <span>Saldo disponível</span>
+            <strong id="perfil-saldo">120 Pontos Raiz</strong>
+          </div>
+
+          <button type="button" class="link-btn mt-16" onclick="abrirModalLgpd()">
+            🔒 Gerenciar meus dados e privacidade (LGPD)
+          </button>
+
+          <div class="gerencia-box desktop-only">
+            <small>Modo atual: <strong id="texto-modo-atual">Site (Web)</strong></small>
+            <button type="button" class="btn-secondary btn-full" onclick="abrirModalGerencia()">
+              🔐 Alterar modo (Acesso Gerencial)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p><strong>Rede Raízes do Nordeste</strong> — Pedidos Online e Autoatendimento</p>
+    <p>Desenvolvido por <strong>Gabriel da Maia Leandro</strong> | <strong>RU: 4959776</strong></p>
+    <p class="nota-footer">Imagens meramente ilustrativas utilizadas para fins acadêmicos.</p>
+    <p>
+      <button type="button" class="link-btn" onclick="abrirModalLgpd()">Política de Privacidade (LGPD)</button>
+    </p>
+  </footer>
+  <div id="totem-bar" class="totem-bar hidden">
+    <div class="totem-bar-inner">
+      <div class="totem-resumo">
+        <span id="totem-qtd">0 itens na bandeja</span>
+        <strong id="totem-total">R$ 0,00</strong>
+      </div>
+      <div class="totem-acoes">
+        <button type="button" class="btn-secondary" onclick="reiniciarAtendimentoTotem()">Novo atendimento</button>
+        <button type="button" class="btn-primary" onclick="navegarPara('bandeja')">Revisar e Pagar →</button>
+      </div>
+    </div>
+  </div>
+
+  <nav id="mobile-bottom-bar" class="mobile-bottom-bar hidden" aria-label="Navegação móvel">
+    <button type="button" class="mobile-nav-btn active" data-view="cardapio" onclick="navegarPara('cardapio')">
+      <span class="nav-icon">🍽️</span>
+      <small>Cardápio</small>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-view="pontos" onclick="navegarPara('pontos')">
+      <span class="nav-icon">🎁</span>
+      <small>Pontos</small>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-view="bandeja" onclick="navegarPara('bandeja')">
+      <span class="nav-icon">🛒</span>
+      <small>Bandeja <span id="badge-bandeja-mobile" class="mobile-count">0</span></small>
+    </button>
+    <button type="button" class="mobile-nav-btn" onclick="abrirModalConta()">
+      <span class="nav-icon">👤</span>
+      <small>Conta</small>
+    </button>
+  </nav>
+
+  <!-- aviso de cookies -->
+  <div id="cookie-banner" class="cookie-banner" role="dialog" aria-label="Aviso de Cookies">
+    <p>
+      🍪 Usamos cookies para manter sua <strong>Minha Bandeja</strong> salva e melhorar sua experiência conforme a <strong>LGPD</strong>.
+    </p>
+    <div class="cookie-actions">
+      <button type="button" class="btn-secondary" onclick="abrirModalLgpd()">Configurar</button>
+      <button type="button" class="btn-primary" onclick="aceitarCookies()">Aceitar</button>
+    </div>
+  </div>
+
+  <div id="modal-conta" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="titulo-conta">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="titulo-conta">👤 Minha Conta</h3>
+        <button type="button" class="modal-close" onclick="fecharModal('modal-conta')" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body conta-modal-body">
+        <div id="conta-modal-avatar" class="avatar-circle">👤</div>
+        <h4 id="conta-modal-nome">Visitante</h4>
+        <p id="conta-modal-email" class="text-muted">Modo visitante</p>
+
+        <div id="conta-acoes-logado" class="conta-acoes mt-16 hidden">
+          <button type="button" class="btn-secondary btn-full" onclick="irParaContaDeModal()">🎁 Ver Pontos e Status</button>
+          <button type="button" class="btn-secondary btn-full" onclick="abrirEditarDeModalConta()">✏️ Editar meus dados</button>
+          <button type="button" class="btn-secondary btn-full" onclick="sairDaConta()">🚪 Sair da conta</button>
+          <button type="button" class="btn-danger btn-full" onclick="excluirConta()">🗑️ Excluir minha conta (LGPD)</button>
+        </div>
+
+        <div id="conta-acoes-visitante" class="conta-acoes mt-16">
+          <button type="button" class="btn-primary btn-full" onclick="sairDaConta()">🔑 Entrar ou Criar Conta</button>
+          <button type="button" class="btn-secondary btn-full" onclick="irParaContaDeModal()">🎁 Ver Pontos e Status</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-editar-perfil" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="titulo-editar-perfil">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="titulo-editar-perfil">✏️ Editar Meus Dados</h3>
+        <button type="button" class="modal-close" onclick="fecharModal('modal-editar-perfil')" aria-label="Fechar">✕</button>
+      </div>
+      <form id="form-editar-perfil" onsubmit="salvarEdicaoPerfil(event)">
+        <div class="modal-body">
+          <div class="editar-foto-row">
+            <div id="preview-foto-perfil" class="avatar-circle avatar-sm">👤</div>
+            <div>
+              <label for="input-editar-foto" class="btn-secondary btn-upload">📷 Escolher foto</label>
+              <input type="file" id="input-editar-foto" accept="image/*" class="hidden" onchange="carregarFotoPerfil(event)">
+              <button type="button" class="link-btn btn-remover-foto" onclick="removerFotoPerfil()">Remover foto</button>
+            </div>
+          </div>
+
+          <div class="form-group mt-16">
+            <label for="edit-nome">Nome completo</label>
+            <input type="text" id="edit-nome" required>
+          </div>
+
+          <div class="form-group">
+            <label for="edit-email">E-mail</label>
+            <input type="email" id="edit-email" required>
+          </div>
+
+          <div class="editar-senha-bloco">
+            <small class="text-muted">Preencha abaixo somente se quiser alterar sua senha:</small>
+            <div class="form-group mt-8">
+              <label for="edit-senha-atual">Senha atual</label>
+              <input type="password" id="edit-senha-atual" placeholder="Digite sua senha atual">
+            </div>
+            <div class="form-group">
+              <label for="edit-senha-nova">Nova senha (mínimo 4 caracteres)</label>
+              <input type="password" id="edit-senha-nova" placeholder="Digite a nova senha">
+            </div>
+          </div>
+
+          <p id="erro-editar-perfil" class="msg-erro"></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="fecharModal('modal-editar-perfil')">Cancelar</button>
+          <button type="submit" class="btn-primary">Salvar alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-confirmar-resgate" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="titulo-resgate">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="titulo-resgate">🎁 Confirmar Resgate</h3>
+        <button type="button" class="modal-close" onclick="fecharModal('modal-confirmar-resgate')" aria-label="Fechar">✕</button>
+      </div>
+      <div id="conteudo-confirmar-resgate" class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="fecharModal('modal-confirmar-resgate')">Cancelar</button>
+        <button type="button" class="btn-primary" onclick="confirmarResgate()">Confirmar resgate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- privacidade -->
+  <div id="modal-lgpd" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="titulo-lgpd">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="titulo-lgpd">🔒 Privacidade e Proteção de Dados (LGPD)</h3>
+        <button type="button" class="modal-close" onclick="fecharModal('modal-lgpd')" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>A <strong>Rede Raízes do Nordeste</strong> coleta apenas os dados necessários para entregar seu pedido e cuidar dos seus Pontos Raiz, seguindo a Lei Geral de Proteção de Dados (LGPD):</p>
+        <ul>
+          <li><strong>Seus dados:</strong> Nome e e-mail servem apenas para identificar o pedido e acumular pontos.</li>
+          <li><strong>Pagamentos:</strong> Nenhum dado de cartão é armazenado pela Rede Raízes do Nordeste; a cobrança é feita diretamente por parceiros bancários seguros.</li>
+          <li><strong>Seus direitos:</strong> Você pode alterar suas preferências ou apagar seus dados a qualquer momento.</li>
+        </ul>
+        <div class="lgpd-checks mt-16">
+          <label class="checkbox-label">
+            <input type="checkbox" checked disabled>
+            <span>Cookies essenciais (mantêm os itens da sua bandeja salvos)</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="cookie-pref-analytics">
+            <span>Cookies de ofertas e recomendações personalizadas (opcional)</span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="limparDadosLocais()">Apagar meus dados</button>
+        <button type="button" class="btn-primary" onclick="salvarPreferenciasLgpd()">Salvar preferências</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- gerencia -->
+  <div id="modal-gerencia" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="titulo-gerencia">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="titulo-gerencia">🔐 Acesso Gerencial</h3>
+        <button type="button" class="modal-close" onclick="fecharModal('modal-gerencia')" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="gerencia-status-box">
+          <p>Modo atual: <strong id="gerencia-modo-atual">Site (Web)</strong></p>
+          <p>Será alterado para: <strong id="gerencia-modo-destino">Totem de Autoatendimento</strong></p>
+        </div>
+        <div class="form-group mt-16">
+          <label for="input-senha-gerencia">Senha gerencial (padrão: 1234)</label>
+          <input type="password" id="input-senha-gerencia" placeholder="Digite a senha">
+        </div>
+        <p id="erro-gerencia" class="msg-erro"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="fecharModal('modal-gerencia')">Cancelar</button>
+        <button type="button" id="btn-confirmar-gerencia" class="btn-primary" onclick="confirmarTrocaGerencial()">Alternar Modo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- pagamento -->
+  <div id="modal-pagamento" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="titulo-pagamento">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="titulo-pagamento">💳 Ambiente Seguro de Pagamento</h3>
+        <button type="button" id="btn-fechar-pagamento" class="modal-close" onclick="fecharModal('modal-pagamento')" aria-label="Fechar">✕</button>
+      </div>
+      <div id="pagamento-conteudo" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="modal-entregue" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="titulo-entregue">
+    <div class="modal-box">
+      <div class="faixa-nordeste" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h3 id="titulo-entregue">🎉 Pedido entregue!</h3>
+        <button type="button" class="modal-close" onclick="fecharModal('modal-entregue')" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body entregue-body">
+        <div class="entregue-emoji">🌵✨</div>
+        <h4>Obrigado por pedir na Rede Raízes do Nordeste!</h4>
+        <p id="texto-entregue-num" class="mt-16">Seu pedido foi finalizado com sucesso. Bom apetite e volte sempre!</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="voltarLoginAposEntrega()">Voltar para o login</button>
+        <button type="button" class="btn-primary" onclick="fazerNovoPedido()">Fazer novo pedido</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
